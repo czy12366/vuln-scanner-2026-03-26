@@ -218,8 +218,12 @@ func expandCIDR(cidr string) ([]string, error) {
 		return nil, err
 	}
 
+	// Make a copy of the IP to avoid modifying the original slice from net.ParseCIDR
+	startIP := make(net.IP, len(ip))
+	copy(startIP, ip)
+
 	var hosts []string
-	for ip := ip.Mask(ipnet.Mask); ipnet.Contains(ip); incIP(ip) {
+	for ip := startIP.Mask(ipnet.Mask); ipnet.Contains(ip); incIP(ip) {
 		s := ip.String()
 		seg := strings.Split(s, ".")
 		if seg[len(seg)-1] == "0" || seg[len(seg)-1] == "255" {

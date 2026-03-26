@@ -79,9 +79,9 @@ func init() {
 		1024, 1025, 1026, 1027, 1028, 1029, 1030, 1031, 1032, 1033,
 	}
 	Top1000Ports = append(Top1000Ports, extra...)
-	// 去重
+	// 去重（使用新切片避免共享底层数组）
 	seen := make(map[int]bool)
-	uniq := Top1000Ports[:0]
+	uniq := make([]int, 0, len(Top1000Ports))
 	for _, p := range Top1000Ports {
 		if !seen[p] {
 			seen[p] = true
@@ -112,12 +112,18 @@ func ParsePorts(portsStr string) []int {
 			bounds := strings.SplitN(part, "-", 2)
 			start, _ := strconv.Atoi(bounds[0])
 			end, _ := strconv.Atoi(bounds[1])
+			if start < 1 {
+				start = 1
+			}
+			if end > 65535 {
+				end = 65535
+			}
 			for p := start; p <= end; p++ {
 				ports = append(ports, p)
 			}
 		} else {
 			p, err := strconv.Atoi(part)
-			if err == nil {
+			if err == nil && p >= 1 && p <= 65535 {
 				ports = append(ports, p)
 			}
 		}

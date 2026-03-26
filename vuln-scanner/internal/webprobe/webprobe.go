@@ -350,9 +350,6 @@ func detectTechStack(body string, headers http.Header) []string {
 	if strings.Contains(cookie, "grafana_session") {
 		addTech("Grafana")
 	}
-	if strings.Contains(cookie, "rememberme") {
-		addTech("Apache Shiro")
-	}
 
 	location := strings.ToLower(headers.Get("Location"))
 	switch {

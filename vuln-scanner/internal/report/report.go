@@ -3,6 +3,7 @@ package report
 import (
 	"encoding/json"
 	"fmt"
+	"html"
 	"os"
 	"path/filepath"
 	"strings"
@@ -385,11 +386,11 @@ func generateHTML(result *model.ScanResult, dir string, ts string) error {
 		"critical": "#c00000", "high": "#ff4444", "medium": "#ff8c00", "low": "#ffd700", "info": "#4472c4",
 	}
 
-	fmt.Fprintf(f, htmlHeader, result.Target, result.StartTime.Format("2006-01-02 15:04:05"))
+	fmt.Fprintf(f, htmlHeader, html.EscapeString(result.Target), html.EscapeString(result.StartTime.Format("2006-01-02 15:04:05")))
 	fmt.Fprintf(f, `<div class="summary"><h2>扫描摘要</h2><table>`)
-	fmt.Fprintf(f, `<tr><td>目标</td><td>%s</td></tr>`, result.Target)
-	fmt.Fprintf(f, `<tr><td>开始时间</td><td>%s</td></tr>`, result.StartTime.Format("2006-01-02 15:04:05"))
-	fmt.Fprintf(f, `<tr><td>结束时间</td><td>%s</td></tr>`, result.EndTime.Format("2006-01-02 15:04:05"))
+	fmt.Fprintf(f, `<tr><td>目标</td><td>%s</td></tr>`, html.EscapeString(result.Target))
+	fmt.Fprintf(f, `<tr><td>开始时间</td><td>%s</td></tr>`, html.EscapeString(result.StartTime.Format("2006-01-02 15:04:05")))
+	fmt.Fprintf(f, `<tr><td>结束时间</td><td>%s</td></tr>`, html.EscapeString(result.EndTime.Format("2006-01-02 15:04:05")))
 	fmt.Fprintf(f, `<tr><td>存活主机</td><td>%d</td></tr>`, len(result.Hosts))
 	fmt.Fprintf(f, `<tr><td>漏洞数量</td><td>%d</td></tr>`, len(result.Vulns))
 	fmt.Fprintf(f, `<tr><td>弱口令数量</td><td>%d</td></tr>`, len(result.WeakCreds))
@@ -400,7 +401,7 @@ func generateHTML(result *model.ScanResult, dir string, ts string) error {
 	for _, v := range result.Vulns {
 		clr := sevColor[v.Severity]
 		fmt.Fprintf(f, `<tr><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td style="background:%s;color:#fff">%s</td><td>%s</td><td>%s</td><td>%s</td></tr>`,
-			v.IP, v.Port, v.VulnName, v.CVE, clr, model.SeverityLabel[v.Severity], v.Description, v.Remediation, v.PocFile)
+			html.EscapeString(v.IP), v.Port, html.EscapeString(v.VulnName), html.EscapeString(v.CVE), clr, html.EscapeString(model.SeverityLabel[v.Severity]), html.EscapeString(v.Description), html.EscapeString(v.Remediation), html.EscapeString(v.PocFile))
 	}
 	fmt.Fprintf(f, `</table>`)
 
@@ -408,7 +409,7 @@ func generateHTML(result *model.ScanResult, dir string, ts string) error {
 	fmt.Fprintf(f, `<h2>弱口令</h2><table><tr><th>IP</th><th>端口</th><th>服务</th><th>用户名</th><th>密码</th><th>修复建议</th></tr>`)
 	for _, c := range result.WeakCreds {
 		fmt.Fprintf(f, `<tr><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>`,
-			c.IP, c.Port, c.Service, c.Username, c.Password, c.Remediation)
+			html.EscapeString(c.IP), c.Port, html.EscapeString(c.Service), html.EscapeString(c.Username), html.EscapeString(c.Password), html.EscapeString(c.Remediation))
 	}
 	fmt.Fprintf(f, `</table>`)
 	fmt.Fprintf(f, htmlFooter)
