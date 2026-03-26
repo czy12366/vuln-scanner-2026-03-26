@@ -156,11 +156,11 @@ func RunPocs(targets []model.HostResult, pocDir string, tags string, severity st
 	if pocDir != "" {
 		paths, err := assets.GetPocFilePaths(pocDir)
 		if err != nil {
-			color.Red("[!] 鍔犺浇POC鐩綍澶辫触: %v", err)
+			color.Red("[!] 加载POC目录失败: %v", err)
 			return nil
 		}
-		color.Yellow("[*] 鍙戠幇澶栭儴POC鏂囦欢: %d 涓?", len(paths))
-		color.Yellow("[*] 鐩爣鏈嶅姟鎸囩汗鍏抽敭璇? %v", sortedKeys(profile.Signals))
+		color.Yellow("[*] 发现外部POC文件: %d 个", len(paths))
+		color.Yellow("[*] 目标服务指纹关键词: %v", sortedKeys(profile.Signals))
 
 		for _, p := range paths {
 			data, err := os.ReadFile(p)
@@ -189,7 +189,7 @@ func RunPocs(targets []model.HostResult, pocDir string, tags string, severity st
 	} else {
 		pocFiles, err := assets.GetPocFiles("")
 		if err != nil {
-			color.Red("[!] 鍔犺浇POC澶辫触: %v", err)
+			color.Red("[!] 加载POC失败: %v", err)
 			return nil
 		}
 		for _, f := range pocFiles {
@@ -214,7 +214,7 @@ func RunPocs(targets []model.HostResult, pocDir string, tags string, severity st
 		}
 	}
 
-	color.Yellow("[*] 鍔犺浇POC妯℃澘: %d 涓?", len(templates))
+	color.Yellow("[*] 加载POC模板: %d 个", len(templates))
 	if len(templates) == 0 {
 		return nil
 	}
@@ -269,7 +269,7 @@ func RunPocs(targets []model.HostResult, pocDir string, tags string, severity st
 	}
 	close(taskCh)
 
-	color.Yellow("[*] 寰呮娴嬩换鍔℃暟: %d", totalTasks)
+	color.Yellow("[*] 待检测任务数: %d", totalTasks)
 	wg.Wait()
 	return results
 }
@@ -572,10 +572,10 @@ var bannerKeywords = []string{
 	"docker", "kubernetes", "harbor", "nexus", "minio",
 	"jenkins", "gitlab", "gitea", "jira", "confluence", "sonarqube",
 	"spring", "shiro", "struts", "fastjson", "nacos", "dubbo", "apollo",
-	"prometheus", "alertmanager", "consul",
+	"alertmanager",
 	"php", "phpmyadmin", "wordpress", "drupal", "joomla", "thinkphp",
 	"discuz", "dedecms", "laravel",
-	"http", "https", "zookeeper", "activemq",
+	"http", "https", "zookeeper",
 }
 
 func sortedKeys(m map[string]struct{}) []string {
@@ -759,7 +759,7 @@ func runHTTPPoc(ip string, port model.PortInfo, tmpl PocTemplate, timeout time.D
 			VulnID:      tmpl.ID,
 			VulnName:    tmpl.GetName(),
 			Severity:    tmpl.GetSeverity(),
-			Description: fmt.Sprintf("POC楠岃瘉鎴愬姛: %s", url),
+			Description: fmt.Sprintf("POC验证成功: %s", url),
 			Evidence:    url,
 			Tags:        tmpl.GetTags(),
 			PocFile:     tmpl.FilePath,
@@ -792,7 +792,7 @@ func runTCPPoc(ip string, port model.PortInfo, tmpl PocTemplate, timeout time.Du
 			VulnID:      tmpl.ID,
 			VulnName:    tmpl.GetName(),
 			Severity:    tmpl.GetSeverity(),
-			Description: fmt.Sprintf("TCP POC楠岃瘉鎴愬姛: %s:%d", ip, port.Port),
+			Description: fmt.Sprintf("TCP POC验证成功: %s:%d", ip, port.Port),
 			Evidence:    response,
 			Tags:        tmpl.GetTags(),
 			PocFile:     tmpl.FilePath,
@@ -805,32 +805,39 @@ func matchResponse(statusCode int, body string, matchers []Matcher) bool {
 	if len(matchers) == 0 {
 		return false
 	}
-	for _, m := range matchers {
-		var matched bool
+
+	// Evaluate each matcher independently, then combine results.
+	// Default logic across matchers is AND (all must match).
+	results := make([]bool, len(matchers))
+	for i, m := range matchers {
 		switch strings.ToLower(m.Type) {
 		case "status":
-			matched = statusCode == m.Status
+			results[i] = statusCode == m.Status
 		case "word":
 			if strings.EqualFold(m.Condition, "or") {
 				for _, w := range m.Words {
 					if strings.Contains(body, w) {
-						matched = true
+						results[i] = true
 						break
 					}
 				}
 			} else {
-				matched = true
+				results[i] = true
 				for _, w := range m.Words {
 					if !strings.Contains(body, w) {
-						matched = false
+						results[i] = false
 						break
 					}
 				}
 			}
 		default:
-			matched = false
+			results[i] = false
 		}
-		if !matched {
+	}
+
+	// AND: all matchers must match
+	for _, r := range results {
+		if !r {
 			return false
 		}
 	}

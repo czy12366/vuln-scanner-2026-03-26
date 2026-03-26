@@ -161,7 +161,7 @@ var httpProbePorts = map[int]bool{
 	88: true, 443: true, 3000: true, 4848: true, 5601: true, 6080: true,
 	7001: true, 7002: true, 8000: true, 8001: true, 8008: true, 8080: true,
 	8081: true, 8082: true, 8088: true, 8090: true, 8161: true, 8443: true,
-	8848: true, 8888: true, 8983: true, 9000: true, 9090: true, 9200: true,
+	8848: true, 8888: true, 8983: true, 9000: true, 9090: true,
 	9443: true, 9999: true, 10000: true, 15672: true, 18080: true, 18443: true,
 }
 
