@@ -1,0 +1,18 @@
+id: detect-kibana
+name: Kibana 未授权访问
+type: http
+severity: medium
+tags: detect,kibana,unauth
+
+request:
+  method: GET
+  path: /app/kibana
+  headers:
+    User-Agent: Mozilla/5.0
+
+matchers:
+  - type: word
+    words:
+      - "Kibana"
+      - "kibana"
+    condition: or

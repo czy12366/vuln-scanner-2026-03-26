@@ -1,0 +1,12 @@
+anonymous
+ftp
+admin
+root
+test
+guest
+user
+www
+web
+backup
+upload
+files

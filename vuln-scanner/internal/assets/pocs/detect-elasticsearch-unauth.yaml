@@ -1,0 +1,20 @@
+id: detect-elasticsearch-unauth
+name: Elasticsearch 未授权访问
+type: http
+severity: high
+tags: detect,elasticsearch,unauth
+
+request:
+  method: GET
+  path: /
+  headers:
+    User-Agent: Mozilla/5.0
+
+matchers:
+  - type: status
+    status: 200
+  - type: word
+    words:
+      - "cluster_name"
+      - "elasticsearch"
+    condition: and

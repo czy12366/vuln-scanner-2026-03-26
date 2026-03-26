@@ -1,0 +1,7 @@
+sa
+admin
+administrator
+test
+dbadmin
+backup
+repl

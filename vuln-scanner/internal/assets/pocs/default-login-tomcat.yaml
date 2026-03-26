@@ -1,0 +1,20 @@
+id: default-login-tomcat
+name: Tomcat Manager 默认登录检测
+type: http
+severity: high
+tags: default-login,tomcat
+
+request:
+  method: GET
+  path: /manager/html
+  headers:
+    User-Agent: Mozilla/5.0
+    Authorization: Basic dG9tY2F0OnRvbWNhdA==
+
+matchers:
+  - type: status
+    status: 200
+  - type: word
+    words:
+      - "Tomcat Web Application Manager"
+    condition: and

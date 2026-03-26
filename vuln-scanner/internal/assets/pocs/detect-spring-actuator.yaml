@@ -1,0 +1,20 @@
+id: detect-spring-actuator
+name: Spring Boot Actuator 未授权访问
+type: http
+severity: medium
+tags: detect,spring,actuator,unauth
+
+request:
+  method: GET
+  path: /actuator
+  headers:
+    User-Agent: Mozilla/5.0
+
+matchers:
+  - type: status
+    status: 200
+  - type: word
+    words:
+      - "_links"
+      - "actuator"
+    condition: and

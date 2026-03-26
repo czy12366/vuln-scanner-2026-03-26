@@ -1,0 +1,15 @@
+id: detect-mongodb-unauth
+name: MongoDB 未授权访问
+type: tcp
+severity: critical
+tags: detect,mongodb,unauth
+
+request:
+  payload: ""
+
+matchers:
+  - type: word
+    words:
+      - "MongoDB"
+      - "ismaster"
+    condition: or

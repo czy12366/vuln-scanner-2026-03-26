@@ -1,0 +1,10 @@
+root
+admin
+test
+mysql
+db
+dba
+dbadmin
+backup
+repl
+replication

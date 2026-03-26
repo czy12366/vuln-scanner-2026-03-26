@@ -1,0 +1,13 @@
+id: detect-redis-unauth
+name: Redis 未授权访问
+type: tcp
+severity: critical
+tags: detect,redis,unauth
+
+request:
+  payload: "PING\r\n"
+
+matchers:
+  - type: word
+    words:
+      - "+PONG"

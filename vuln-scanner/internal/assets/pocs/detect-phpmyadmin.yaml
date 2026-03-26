@@ -1,0 +1,18 @@
+id: detect-phpmyadmin
+name: phpMyAdmin 探测
+type: http
+severity: medium
+tags: detect,phpmyadmin
+
+request:
+  method: GET
+  path: /phpmyadmin/
+  headers:
+    User-Agent: Mozilla/5.0
+
+matchers:
+  - type: word
+    words:
+      - "phpMyAdmin"
+      - "pma_username"
+    condition: or

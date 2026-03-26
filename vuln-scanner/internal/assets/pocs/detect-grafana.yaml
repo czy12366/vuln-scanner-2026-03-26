@@ -1,0 +1,18 @@
+id: detect-grafana
+name: Grafana 探测及默认登录
+type: http
+severity: medium
+tags: detect,grafana,default-login
+
+request:
+  method: GET
+  path: /login
+  headers:
+    User-Agent: Mozilla/5.0
+
+matchers:
+  - type: word
+    words:
+      - "Grafana"
+      - "grafana"
+    condition: or

@@ -1,0 +1,27 @@
+# vuln-scanner 配置文件
+# 命令行参数优先级高于此文件，未在命令行指定时才使用此处配置
+
+scan:
+  mode: standard          # 扫描模式: fast / standard / full
+  ports: top1000          # 端口范围: top100 / top1000 / 1-65535 / 22,80,443
+  concurrency: 100        # 并发数
+  timeout: 3000           # 端口扫描超时(毫秒)
+  brute_timeout: 5000     # 爆破超时(毫秒)
+  skip_ping: false        # 跳过存活探测
+  skip_web: false         # 跳过Web探测
+  skip_poc: false         # 跳过POC漏洞检测
+  skip_brute: false       # 跳过弱口令爆破
+  brute_protocols: ssh,ftp,mysql,redis,mssql,mongodb,telnet  # 爆破协议列表
+
+wordlists:
+  usernames:              # 自定义用户名字典路径 (空=使用内置字典)
+  passwords:              # 自定义密码字典路径 (空=使用内置字典)
+
+poc:
+  dir:                    # 自定义POC目录 (空=使用内置POC)
+  tags:                   # POC标签过滤 (如: rce,sqli)
+  severity:               # 严重级别过滤 (如: critical,high)
+
+output:
+  dir:                    # 报告输出目录 (空=自动生成 ./report_时间戳)
+  format: xlsx,html,json,txt  # 报告格式
